@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Questions - Student Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .files-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .file-list {
+            list-style: none;
+        }
+
+        .file-item {
+            background: #f8f9fa;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .file-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .file-date {
+            font-size: 0.9em;
+            color: #999;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .download-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .no-files {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.1em;
+        }
+
+        .icon {
+            font-size: 1.5em;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Exam Questions Portal</h1>
+            <p>Download available exam questions and practice papers</p>
+        </div>
+
+        <div class="content">
+            <div class="files-section">
+                <h2>Available Exam Questions</h2>
+                <div id="filesList">
+                    <div class="loading">Loading exam files...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://exam-portal-backend-81cr.onrender.com';
+
+        async function loadFiles() {
+            try {
+                const response = await fetch(`${API_URL}/api/exams`);
+                const files = await response.json();
+                
+                const filesList = document.getElementById('filesList');
+                
+                if (files.length === 0) {
+                    filesList.innerHTML = '<div class="no-files">No exam questions available yet. Please check back later.</div>';
+                    return;
+                }
+                
+                filesList.innerHTML = '<ul class="file-list">' + 
+                    files.map(file => `
+                        <li class="file-item">
+                            <div class="file-info">
+                                <div class="file-name">
+                                    <span class="icon">📄</span>
+                                    ${file.name}
+                                </div>
+                                <div class="file-date">
+                                    Uploaded: ${new Date(file.uploadDate).toLocaleDateString()} at ${new Date(file.uploadDate).toLocaleTimeString()}
+                                </div>
+                            </div>
+                            <a href="${file.url}" download class="download-btn">
+                                Download
+                            </a>
+                        </li>
+                    `).join('') +
+                    '</ul>';
+            } catch (error) {
+                console.error('Error loading files:', error);
+                document.getElementById('filesList').innerHTML = 
+                    '<div class="no-files">Error loading files. Please make sure the backend server is running.</div>';
+            }
+        }
+
+        // Load files when page loads
+        loadFiles();
+
+        // Refresh files every 30 seconds
+        setInterval(loadFiles, 30000);
+    </script>
+</body>
+</html>
